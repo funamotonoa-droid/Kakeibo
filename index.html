@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>1000万家計簿 v4.4</title>
+  <title>1000万家計簿 v4.5</title>
   <style>
     :root {
       --bg: #f7f3ee;
@@ -315,7 +315,7 @@
 <body>
   <header>
     <div class="header-top">
-      <h1 class="title">1000万家計簿 v4.4</h1>
+      <h1 class="title">1000万家計簿 v4.5</h1>
       <div class="row" style="margin:0;">
         <button class="ghost small" id="pdfBtn">PDF出力</button>
         <button class="ghost small" id="exportBtn">JSON書出</button>
@@ -336,7 +336,7 @@
         <div class="period-sub" id="periodSub">-</div>
       </div>
       <button class="ghost small" id="nextPeriodBtn">▶</button>
-      <button class="ghost small" id="todayPeriodBtn">今期</button>
+      <button class="ghost small" id="todayPeriodBtn">今月</button>
     </div>
   </header>
 
@@ -382,9 +382,9 @@
 
       <div class="card">
         <div class="card-title">2030年12月（1,000万円）達成進捗</div>
-        <div class="kpi-val" id="homeGoalPct">0%</div>
+        <div class="kpi-val" id="homeGoalNowPct">現在 ¥0 (0%)</div>
         <div class="goal-inline">
-          <span>現在 <strong id="homeGoalNow">¥0</strong></span>
+          <span>残り <strong id="homeGoalGap">¥10,000,000</strong></span>
           <span>／</span>
           <span>目標 <strong>¥10,000,000</strong></span>
         </div>
@@ -529,9 +529,9 @@
 
       <div class="card">
         <div class="card-title">2030年12月（1,000万円）達成進捗</div>
-        <div class="kpi-val" id="assetGoalPct">0%</div>
+        <div class="kpi-val" id="assetGoalNowPct">現在 ¥0 (0%)</div>
         <div class="goal-inline">
-          <span>現在 <strong id="assetGoalNow">¥0</strong></span>
+          <span>残り <strong id="assetGoalGap">¥10,000,000</strong></span>
           <span>／</span>
           <span>目標 <strong>¥10,000,000</strong></span>
         </div>
@@ -583,7 +583,7 @@
   <div id="printReport"></div>
 
   <script>
-    const STORAGE_KEY = "kakeibo_1000m_v4_4";
+    const STORAGE_KEY = "kakeibo_1000m_v4_5";
     const FIXED_ITEMS = ["家賃", "奨学金", "Wi-Fi", "スマホ", "水道", "ガス", "電気", "保険"];
     const CATS = ["食費", "外食", "娯楽", "交通費", "日用品", "美容", "病院＆薬", "その他"];
     const PAYS = ["現金", "クレジットカード", "ポイント", "その他"];
@@ -672,7 +672,7 @@
     }
 
     function loadState() {
-      const keys = [STORAGE_KEY, "kakeibo_1000m_v4_3", "kakeibo_1000m_v4_2", "kakeibo_1000m_v4_1"];
+      const keys = [STORAGE_KEY, "kakeibo_1000m_v4_4", "kakeibo_1000m_v4_3", "kakeibo_1000m_v4_2", "kakeibo_1000m_v4_1"];
       for (const k of keys) {
         try {
           const raw = localStorage.getItem(k);
@@ -882,8 +882,9 @@
         state.saves.filter(s => s.kind === "parent_saving").reduce((a,b) => a+b.amount, 0);
 
       const goalPct = Math.min(100, Math.round((allSelfAsset / 10000000) * 100));
-      document.getElementById("homeGoalPct").textContent = `${goalPct}%`;
-      document.getElementById("homeGoalNow").textContent = yen(allSelfAsset);
+      const goalGap = yen(Math.max(0, 10000000 - allSelfAsset));
+      document.getElementById("homeGoalNowPct").textContent = `現在 ${yen(allSelfAsset)} (${goalPct}%)`;
+      document.getElementById("homeGoalGap").textContent = goalGap;
       document.getElementById("homeGoalBar").style.width = goalPct + "%";
 
       document.getElementById("assetSelfSaving").textContent = yen(allSelfSaving);
@@ -892,8 +893,8 @@
       document.getElementById("assetYearTotal").textContent = `${yen(yTotal)} (${yPct}%)`;
       document.getElementById("assetYearGap").textContent = yGap;
       document.getElementById("assetYearBar").style.width = yPct + "%";
-      document.getElementById("assetGoalPct").textContent = `${goalPct}%`;
-      document.getElementById("assetGoalNow").textContent = yen(allSelfAsset);
+      document.getElementById("assetGoalNowPct").textContent = `現在 ${yen(allSelfAsset)} (${goalPct}%)`;
+      document.getElementById("assetGoalGap").textContent = goalGap;
       document.getElementById("assetGoalBar").style.width = goalPct + "%";
 
       if (syncInputs) {
@@ -1090,7 +1091,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `kakeibo-v4-4-${fmtDate(new Date())}.json`;
+      a.download = `kakeibo-v4-5-${fmtDate(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
     };
