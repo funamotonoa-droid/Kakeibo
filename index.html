@@ -899,6 +899,12 @@
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
+    function isStandaloneMode() {
+      return (
+        window.navigator.standalone === true ||
+        window.matchMedia("(display-mode: standalone)").matches
+      );
+    }
     window.updateFixed = (name, val) => {
       const p = ensurePeriod(currentPeriodKey);
       p.fixed[name] = Math.max(0, Number(val || 0));
@@ -1014,7 +1020,28 @@
         renderAll(true);
       };
     });
-    document.getElementById("pdfBtn").onclick = () => window.print();
+    document.getElementById("pdfBtn").onclick = async () => {
+      if (!isStandaloneMode()) {
+        window.print();
+        return;
+      }
+
+      const msg =
+        "ホーム画面から開いているため、PDF出力（印刷）が動かないことがあります。\n\n" +
+        "1. 必要なら先に「JSON書出」でバックアップ\n" +
+        "2. SafariでこのURLを開き直して「PDF出力」を押してください\n\n" +
+        "URL: " + location.href;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(location.href);
+          alert(msg + "\n\n※URLをコピーしました。");
+          return;
+        }
+      } catch {}
+
+      alert(msg);
+    };
     document.getElementById("exportBtn").onclick = () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
