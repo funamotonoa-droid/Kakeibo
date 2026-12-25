@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>1000万家計簿 v4.5</title>
+  <title>1000万家計簿 v4.6</title>
   <style>
     :root {
       --bg: #f7f3ee;
@@ -117,6 +117,7 @@
     }
     .kpi-label { font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
     .kpi-val { font-size: 1.2rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .accent-num { color: var(--primary-dark); font-weight: 800; }
     .goal-inline {
       font-size: 0.82rem;
       color: var(--muted);
@@ -315,7 +316,7 @@
 <body>
   <header>
     <div class="header-top">
-      <h1 class="title">1000万家計簿 v4.5</h1>
+      <h1 class="title">1000万家計簿 v4.6</h1>
       <div class="row" style="margin:0;">
         <button class="ghost small" id="pdfBtn">PDF出力</button>
         <button class="ghost small" id="exportBtn">JSON書出</button>
@@ -372,7 +373,7 @@
         <div class="card-title">今年の貯金＋NISA進捗</div>
         <div class="kpi-val" id="homeYearSave">¥0 (0%)</div>
         <div class="goal-inline">
-          <span>残り <strong id="homeYearGap">¥2,000,000</strong></span>
+          <span>残り <strong class="accent-num" id="homeYearGap">¥2,000,000</strong></span>
           <span>／</span>
           <span>目標 <strong>¥2,000,000</strong></span>
         </div>
@@ -382,9 +383,9 @@
 
       <div class="card">
         <div class="card-title">2030年12月（1,000万円）達成進捗</div>
-        <div class="kpi-val" id="homeGoalNowPct">現在 ¥0 (0%)</div>
+        <div class="kpi-val">現在 <span class="accent-num" id="homeGoalNow">¥0</span> <span id="homeGoalPct">(0%)</span></div>
         <div class="goal-inline">
-          <span>残り <strong id="homeGoalGap">¥10,000,000</strong></span>
+          <span>残り <strong class="accent-num" id="homeGoalGap">¥10,000,000</strong></span>
           <span>／</span>
           <span>目標 <strong>¥10,000,000</strong></span>
         </div>
@@ -520,7 +521,7 @@
         <div class="card-title">今年の貯金＋NISA進捗</div>
         <div class="kpi-val" id="assetYearTotal">¥0 (0%)</div>
         <div class="goal-inline">
-          <span>残り <strong id="assetYearGap">¥2,000,000</strong></span>
+          <span>残り <strong class="accent-num" id="assetYearGap">¥2,000,000</strong></span>
           <span>／</span>
           <span>目標 <strong>¥2,000,000</strong></span>
         </div>
@@ -529,9 +530,9 @@
 
       <div class="card">
         <div class="card-title">2030年12月（1,000万円）達成進捗</div>
-        <div class="kpi-val" id="assetGoalNowPct">現在 ¥0 (0%)</div>
+        <div class="kpi-val">現在 <span class="accent-num" id="assetGoalNow">¥0</span> <span id="assetGoalPct">(0%)</span></div>
         <div class="goal-inline">
-          <span>残り <strong id="assetGoalGap">¥10,000,000</strong></span>
+          <span>残り <strong class="accent-num" id="assetGoalGap">¥10,000,000</strong></span>
           <span>／</span>
           <span>目標 <strong>¥10,000,000</strong></span>
         </div>
@@ -545,7 +546,11 @@
 
       <div class="card">
         <div class="card-title">親貯金進捗</div>
-        <div class="kpi-val" id="parentTotal">¥0</div>
+        <div class="goal-inline" style="font-size:1.15rem;margin-top:2px;">
+          <span>今年 <strong class="accent-num" id="parentYearVal">¥0</strong></span>
+          <span>／</span>
+          <span>合計 <strong class="accent-num" id="parentTotalVal">¥0</strong></span>
+        </div>
         <div class="sub" id="parentSub">初期残高 ¥0 ＋ 累計 ¥0</div>
       </div>
 
@@ -583,7 +588,7 @@
   <div id="printReport"></div>
 
   <script>
-    const STORAGE_KEY = "kakeibo_1000m_v4_5";
+    const STORAGE_KEY = "kakeibo_1000m_v4_6";
     const FIXED_ITEMS = ["家賃", "奨学金", "Wi-Fi", "スマホ", "水道", "ガス", "電気", "保険"];
     const CATS = ["食費", "外食", "娯楽", "交通費", "日用品", "美容", "病院＆薬", "その他"];
     const PAYS = ["現金", "クレジットカード", "ポイント", "その他"];
@@ -672,7 +677,7 @@
     }
 
     function loadState() {
-      const keys = [STORAGE_KEY, "kakeibo_1000m_v4_4", "kakeibo_1000m_v4_3", "kakeibo_1000m_v4_2", "kakeibo_1000m_v4_1"];
+      const keys = [STORAGE_KEY, "kakeibo_1000m_v4_5", "kakeibo_1000m_v4_4", "kakeibo_1000m_v4_3", "kakeibo_1000m_v4_2", "kakeibo_1000m_v4_1"];
       for (const k of keys) {
         try {
           const raw = localStorage.getItem(k);
@@ -878,12 +883,19 @@
       const allNisa = Number(state.initNisa || 0) +
         state.saves.filter(s => s.kind === "nisa").reduce((a,b) => a+b.amount, 0);
       const allSelfAsset = allSelfSaving + allNisa;
-      const allParentAsset = Number(state.initParentAsset || 0) +
-        state.saves.filter(s => s.kind === "parent_saving").reduce((a,b) => a+b.amount, 0);
+
+      const parentYearAdded = state.saves
+        .filter(s => s.date.startsWith(yearStr) && s.kind === "parent_saving")
+        .reduce((a,b) => a+b.amount, 0);
+      const allParentAdded = state.saves
+        .filter(s => s.kind === "parent_saving")
+        .reduce((a,b) => a+b.amount, 0);
+      const allParentAsset = Number(state.initParentAsset || 0) + allParentAdded;
 
       const goalPct = Math.min(100, Math.round((allSelfAsset / 10000000) * 100));
       const goalGap = yen(Math.max(0, 10000000 - allSelfAsset));
-      document.getElementById("homeGoalNowPct").textContent = `現在 ${yen(allSelfAsset)} (${goalPct}%)`;
+      document.getElementById("homeGoalNow").textContent = yen(allSelfAsset);
+      document.getElementById("homeGoalPct").textContent = `(${goalPct}%)`;
       document.getElementById("homeGoalGap").textContent = goalGap;
       document.getElementById("homeGoalBar").style.width = goalPct + "%";
 
@@ -893,7 +905,8 @@
       document.getElementById("assetYearTotal").textContent = `${yen(yTotal)} (${yPct}%)`;
       document.getElementById("assetYearGap").textContent = yGap;
       document.getElementById("assetYearBar").style.width = yPct + "%";
-      document.getElementById("assetGoalNowPct").textContent = `現在 ${yen(allSelfAsset)} (${goalPct}%)`;
+      document.getElementById("assetGoalNow").textContent = yen(allSelfAsset);
+      document.getElementById("assetGoalPct").textContent = `(${goalPct}%)`;
       document.getElementById("assetGoalGap").textContent = goalGap;
       document.getElementById("assetGoalBar").style.width = goalPct + "%";
 
@@ -906,9 +919,10 @@
         if (document.activeElement !== i3) i3.value = state.initParentAsset || "";
       }
 
-      document.getElementById("parentTotal").textContent = yen(allParentAsset);
+      document.getElementById("parentYearVal").textContent = yen(parentYearAdded);
+      document.getElementById("parentTotalVal").textContent = yen(allParentAsset);
       document.getElementById("parentSub").textContent =
-        `初期残高 ${yen(state.initParentAsset)} ＋ 累計 ${yen(allParentAsset - Number(state.initParentAsset || 0))}`;
+        `初期残高 ${yen(state.initParentAsset)} ＋ 累計 ${yen(allParentAdded)}`;
 
       document.getElementById("monthEffortGrid").innerHTML = Array.from({ length: 12 }, (_, idx) => {
         const mm = pad(idx + 1);
@@ -1091,7 +1105,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `kakeibo-v4-5-${fmtDate(new Date())}.json`;
+      a.download = `kakeibo-v4-6-${fmtDate(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
     };
