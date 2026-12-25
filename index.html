@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>1000万家計簿 v4.6</title>
+  <title>1000万家計簿 v4.7</title>
   <style>
     :root {
       --bg: #f7f3ee;
@@ -302,21 +302,44 @@
       #printReport {
         display: block;
         color: #2c1e14;
-        font-size: 12px;
-        line-height: 1.5;
+        font-size: 10.5px;
+        line-height: 1.35;
       }
-      #printReport h2 { margin: 0 0 4px; font-size: 18px; }
-      #printReport h3 { margin: 14px 0 6px; font-size: 13px; border-bottom: 1px solid #c8ad93; padding-bottom: 2px; }
-      #printReport table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-      #printReport th, #printReport td { border: 1px solid #e2d5c7; padding: 5px 6px; text-align: left; }
-      .r-num { text-align: right; font-variant-numeric: tabular-nums; }
+      #printReport h2 { margin: 0 0 2px; font-size: 16px; }
+      #printReport h3 {
+        margin: 10px 0 4px;
+        font-size: 11.5px;
+        border-bottom: 1px solid #c8ad93;
+        padding-bottom: 2px;
+      }
+      #printReport .print-grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        align-items: start;
+        margin-top: 8px;
+      }
+      @media (max-width: 640px) {
+        #printReport .print-grid3 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      #printReport table { width: 100%; border-collapse: collapse; margin-top: 2px; }
+      #printReport th, #printReport td {
+        border: 1px solid #e2d5c7;
+        padding: 3px 5px;
+        text-align: left;
+        word-break: break-word;
+      }
+      #printReport th { background: #f4ebe2; font-weight: 700; }
+      .r-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="header-top">
-      <h1 class="title">1000万家計簿 v4.6</h1>
+      <h1 class="title">1000万家計簿 v4.7</h1>
       <div class="row" style="margin:0;">
         <button class="ghost small" id="pdfBtn">PDF出力</button>
         <button class="ghost small" id="exportBtn">JSON書出</button>
@@ -588,7 +611,7 @@
   <div id="printReport"></div>
 
   <script>
-    const STORAGE_KEY = "kakeibo_1000m_v4_6";
+    const STORAGE_KEY = "kakeibo_1000m_v4_7";
     const FIXED_ITEMS = ["家賃", "奨学金", "Wi-Fi", "スマホ", "水道", "ガス", "電気", "保険"];
     const CATS = ["食費", "外食", "娯楽", "交通費", "日用品", "美容", "病院＆薬", "その他"];
     const PAYS = ["現金", "クレジットカード", "ポイント", "その他"];
@@ -677,7 +700,7 @@
     }
 
     function loadState() {
-      const keys = [STORAGE_KEY, "kakeibo_1000m_v4_5", "kakeibo_1000m_v4_4", "kakeibo_1000m_v4_3", "kakeibo_1000m_v4_2", "kakeibo_1000m_v4_1"];
+      const keys = [STORAGE_KEY, "kakeibo_1000m_v4_6", "kakeibo_1000m_v4_5", "kakeibo_1000m_v4_4", "kakeibo_1000m_v4_3", "kakeibo_1000m_v4_2", "kakeibo_1000m_v4_1"];
       for (const k of keys) {
         try {
           const raw = localStorage.getItem(k);
@@ -940,7 +963,7 @@
       const fixedRows = FIXED_ITEMS.map(k => `<tr><td>${k}</td><td class="r-num">${yen(d.p.fixed[k])}</td></tr>`).join("");
       const subRows = d.p.subs.length
         ? d.p.subs.map(s => `<tr><td>${escapeHtml(s.name)}</td><td class="r-num">${yen(s.amount)}</td></tr>`).join("")
-        : `<tr><td colspan="2">なし</td></tr>`;
+        : `<tr><td colspan="2" style="color:#7a6250;">なし</td></tr>`;
       const catRows = CATS.map(c => `<tr><td>${c}</td><td class="r-num">${yen(d.catTotals[c])}</td></tr>`).join("");
       const txRows = d.sortedTxs.length
         ? d.sortedTxs.map(t => `<tr><td>${t.date}</td><td>${escapeHtml(t.cat)}</td><td>${escapeHtml(t.shop || "")}</td><td>${escapeHtml(t.note || "")}</td><td class="r-num">${yen(t.amount)}</td></tr>`).join("")
@@ -958,10 +981,20 @@
           <tr><td>生活費（予算 ${yen(d.livingBudget)}）</td><td class="r-num">${yen(d.livingSum)}</td></tr>
           <tr><td><strong>当月支出合計 / 残り予算</strong></td><td class="r-num"><strong>${yen(d.outTotal)} / ${yen(d.remainBudget)}</strong></td></tr>
         </table>
-        <h3>固定費・サブスク</h3>
-        <table>${fixedRows}${subRows}</table>
-        <h3>生活費（8分類）</h3>
-        <table>${catRows}</table>
+        <div class="print-grid3">
+          <div>
+            <h3>固定費</h3>
+            <table>${fixedRows}</table>
+          </div>
+          <div>
+            <h3>サブスク</h3>
+            <table>${subRows}</table>
+          </div>
+          <div>
+            <h3>生活費</h3>
+            <table>${catRows}</table>
+          </div>
+        </div>
         <h3>生活費明細</h3>
         <table>
           <thead><tr><th>日付</th><th>分類</th><th>店名</th><th>内容・メモ</th><th>金額</th></tr></thead>
@@ -995,143 +1028,4 @@
       if (!t) return;
       editingTxId = id;
       document.getElementById("txDate").value = t.date;
-      document.getElementById("txCat").value = t.cat;
-      document.getElementById("txPay").value = t.pay;
-      document.getElementById("txAmt").value = t.amount;
-      document.getElementById("txShop").value = t.shop || "";
-      document.getElementById("txNote").value = t.note || "";
-      document.getElementById("saveTxBtn").textContent = "更新する";
-      document.getElementById("cancelEditTxBtn").style.display = "inline-block";
-    };
-    window.delTx = (id) => {
-      state.txs = state.txs.filter(x => x.id !== id);
-      if (editingTxId === id) resetTxForm();
-      persist(false);
-    };
-    function resetTxForm() {
-      editingTxId = null;
-      document.getElementById("txAmt").value = "";
-      document.getElementById("txShop").value = "";
-      document.getElementById("txNote").value = "";
-      document.getElementById("saveTxBtn").textContent = "明細を追加";
-      document.getElementById("cancelEditTxBtn").style.display = "none";
-    }
-
-    document.getElementById("prevPeriodBtn").onclick = () => shiftPeriod(-1);
-    document.getElementById("nextPeriodBtn").onclick = () => shiftPeriod(1);
-    document.getElementById("todayPeriodBtn").onclick = () => {
-      currentPeriodKey = findPeriodKeyForDate(fmtDate(new Date()));
-      renderAll(true);
-    };
-
-    const salaryEl = document.getElementById("salaryInput");
-    salaryEl.addEventListener("input", () => {
-      const p = ensurePeriod(currentPeriodKey);
-      p.salary = Math.max(0, Number(salaryEl.value || 0));
-      persist(false);
-    });
-
-    document.getElementById("addSubBtn").onclick = () => {
-      const name = document.getElementById("subName").value.trim();
-      const amount = Number(document.getElementById("subAmt").value || 0);
-      if (!name || amount <= 0) return;
-      const p = ensurePeriod(currentPeriodKey);
-      p.subs.push({ id: Date.now(), name, amount });
-      document.getElementById("subName").value = "";
-      document.getElementById("subAmt").value = "";
-      persist(false);
-    };
-    document.getElementById("addSaveBtn").onclick = () => {
-      const kind = document.getElementById("saveKind").value;
-      const amount = Number(document.getElementById("saveAmt").value || 0);
-      if (amount <= 0) return;
-      const range = getPeriodRange(...currentPeriodKey.split("-").map(Number));
-      state.saves.push({ id: Date.now(), kind, memo: "", amount, date: fmtDate(range.end) });
-      document.getElementById("saveAmt").value = "";
-      persist(false);
-    };
-    document.getElementById("saveTxBtn").onclick = () => {
-      const date = document.getElementById("txDate").value || fmtDate(new Date());
-      const cat = document.getElementById("txCat").value;
-      const pay = document.getElementById("txPay").value;
-      const amount = Number(document.getElementById("txAmt").value || 0);
-      const shop = document.getElementById("txShop").value.trim();
-      const note = document.getElementById("txNote").value.trim();
-      if (amount <= 0) return;
-      if (editingTxId !== null) {
-        const idx = state.txs.findIndex(x => x.id === editingTxId);
-        if (idx >= 0) state.txs[idx] = { id: editingTxId, date, cat, pay, amount, shop, note };
-      } else {
-        state.txs.push({ id: Date.now(), date, cat, pay, amount, shop, note });
-      }
-      resetTxForm();
-      persist(false);
-    };
-    document.getElementById("cancelEditTxBtn").onclick = resetTxForm;
-
-    const initDrawer = document.getElementById("initDrawer");
-    const initToggleBadge = document.getElementById("initToggleBadge");
-    initDrawer.addEventListener("toggle", () => {
-      initToggleBadge.textContent = initDrawer.open ? "隠す" : "表示";
-    });
-
-    function commitInitBalances(showToast = true) {
-      state.initSelfSaving = Math.max(0, Number(document.getElementById("initSelfSaving").value || 0));
-      state.initNisa = Math.max(0, Number(document.getElementById("initNisa").value || 0));
-      state.initParentAsset = Math.max(0, Number(document.getElementById("initParentAsset").value || 0));
-      persist(false);
-      if (showToast) {
-        const t = document.getElementById("initSavedToast");
-        t.textContent = "保存しました";
-        setTimeout(() => { t.textContent = ""; }, 1800);
-      }
-    }
-    document.getElementById("saveInitBtn").onclick = () => commitInitBalances(true);
-    ["initSelfSaving", "initNisa", "initParentAsset"].forEach(id => {
-      document.getElementById(id).addEventListener("change", () => commitInitBalances(true));
-    });
-
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.onclick = () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
-        renderAll(true);
-      };
-    });
-    document.getElementById("pdfBtn").onclick = () => window.print();
-    document.getElementById("exportBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `kakeibo-v4-6-${fmtDate(new Date())}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    };
-    document.getElementById("importFile").onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || "{}"));
-          state = {
-            ...defaultState(),
-            ...parsed,
-            initSelfSaving: Number(parsed.initSelfSaving ?? parsed.initSelfAsset ?? 0),
-            initNisa: Number(parsed.initNisa ?? 0),
-            initParentAsset: Number(parsed.initParentAsset ?? 0)
-          };
-          persist(true);
-        } catch {
-          alert("JSONの読み込みに失敗しました。");
-        }
-      };
-      reader.readAsText(file);
-    };
-    document.getElementById("txDate").value = fmtDate(new Date());
-    renderAll(true);
-  </script>
-</body>
-</html>
+      
