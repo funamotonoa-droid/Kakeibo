@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>1000万家計簿 v4.3</title>
+  <title>1000万家計簿 v4.4</title>
   <style>
     :root {
       --bg: #f7f3ee;
@@ -111,15 +111,25 @@
       margin-top: 2px;
     }
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 780px) {
       .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .kpi-label { font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
-    .kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .sub { font-size: 0.74rem; color: var(--muted); margin-top: 3px; line-height: 1.35; }
-    .bar { height: 10px; background: #eadfd3; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .kpi-val { font-size: 1.2rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .goal-inline {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .goal-inline strong { color: var(--text); font-weight: 700; }
+    .sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+    .bar { height: 11px; background: #eadfd3; border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .bar > div { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
 
     .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-width: 0; }
@@ -236,16 +246,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .progress-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      align-items: end;
-    }
-    @media (max-width: 520px) {
-      .progress-row { grid-template-columns: 1fr; gap: 4px; }
-    }
-
     details.init-drawer > summary {
       list-style: none;
       cursor: pointer;
@@ -259,7 +259,6 @@
     details.init-drawer > summary::-webkit-details-marker { display: none; }
     .init-body { margin-top: 10px; }
 
-    canvas { width: 100%; height: 190px; display: block; }
     .month-grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -316,7 +315,7 @@
 <body>
   <header>
     <div class="header-top">
-      <h1 class="title">1000万家計簿 v4.3</h1>
+      <h1 class="title">1000万家計簿 v4.4</h1>
       <div class="row" style="margin:0;">
         <button class="ghost small" id="pdfBtn">PDF出力</button>
         <button class="ghost small" id="exportBtn">JSON書出</button>
@@ -371,27 +370,25 @@
 
       <div class="card">
         <div class="card-title">今年の貯金＋NISA進捗</div>
-        <div class="progress-row">
-          <div>
-            <div class="kpi-label">累計</div>
-            <div class="kpi-val" id="homeYearSave">¥0 (0%)</div>
-          </div>
-          <div>
-            <div class="kpi-label">目標</div>
-            <div class="kpi-val">¥2,000,000</div>
-          </div>
-          <div>
-            <div class="kpi-label">残り</div>
-            <div class="kpi-val" id="homeYearGap">¥2,000,000</div>
-          </div>
+        <div class="kpi-val" id="homeYearSave">¥0 (0%)</div>
+        <div class="goal-inline">
+          <span>残り <strong id="homeYearGap">¥2,000,000</strong></span>
+          <span>／</span>
+          <span>目標 <strong>¥2,000,000</strong></span>
         </div>
         <div class="sub" id="homeYearSaveSub">自分貯金 ¥0 / NISA ¥0 / ボーナス貯金 ¥0</div>
         <div class="bar"><div id="homeYearBar"></div></div>
       </div>
 
       <div class="card">
-        <div class="card-title">2030年12月（1,000万円）推移グラフ</div>
-        <canvas id="homeChart" height="190"></canvas>
+        <div class="card-title">2030年12月（1,000万円）達成進捗</div>
+        <div class="kpi-val" id="homeGoalPct">0%</div>
+        <div class="goal-inline">
+          <span>現在 <strong id="homeGoalNow">¥0</strong></span>
+          <span>／</span>
+          <span>目標 <strong>¥10,000,000</strong></span>
+        </div>
+        <div class="bar"><div id="homeGoalBar"></div></div>
       </div>
     </section>
 
@@ -521,30 +518,29 @@
 
       <div class="card">
         <div class="card-title">今年の貯金＋NISA進捗</div>
-        <div class="progress-row">
-          <div>
-            <div class="kpi-label">今年累計</div>
-            <div class="kpi-val" id="assetYearTotal">¥0</div>
-          </div>
-          <div>
-            <div class="kpi-label">目標</div>
-            <div class="kpi-val">¥2,000,000</div>
-          </div>
-          <div>
-            <div class="kpi-label">残り</div>
-            <div class="kpi-val" id="assetYearGap">¥2,000,000</div>
-          </div>
+        <div class="kpi-val" id="assetYearTotal">¥0 (0%)</div>
+        <div class="goal-inline">
+          <span>残り <strong id="assetYearGap">¥2,000,000</strong></span>
+          <span>／</span>
+          <span>目標 <strong>¥2,000,000</strong></span>
         </div>
+        <div class="bar"><div id="assetYearBar"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2030年12月（1,000万円）達成進捗</div>
+        <div class="kpi-val" id="assetGoalPct">0%</div>
+        <div class="goal-inline">
+          <span>現在 <strong id="assetGoalNow">¥0</strong></span>
+          <span>／</span>
+          <span>目標 <strong>¥10,000,000</strong></span>
+        </div>
+        <div class="bar"><div id="assetGoalBar"></div></div>
       </div>
 
       <div class="card">
         <div class="card-title">月別「頑張り」推移</div>
         <div class="month-grid" id="monthEffortGrid"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">2030年12月（1,000万円）推移グラフ</div>
-        <canvas id="assetChart" height="190"></canvas>
       </div>
 
       <div class="card">
@@ -587,7 +583,7 @@
   <div id="printReport"></div>
 
   <script>
-    const STORAGE_KEY = "kakeibo_1000m_v4_3";
+    const STORAGE_KEY = "kakeibo_1000m_v4_4";
     const FIXED_ITEMS = ["家賃", "奨学金", "Wi-Fi", "スマホ", "水道", "ガス", "電気", "保険"];
     const CATS = ["食費", "外食", "娯楽", "交通費", "日用品", "美容", "病院＆薬", "その他"];
     const PAYS = ["現金", "クレジットカード", "ポイント", "その他"];
@@ -676,7 +672,7 @@
     }
 
     function loadState() {
-      const keys = [STORAGE_KEY, "kakeibo_1000m_v4_2", "kakeibo_1000m_v4_1"];
+      const keys = [STORAGE_KEY, "kakeibo_1000m_v4_3", "kakeibo_1000m_v4_2", "kakeibo_1000m_v4_1"];
       for (const k of keys) {
         try {
           const raw = localStorage.getItem(k);
@@ -885,11 +881,20 @@
       const allParentAsset = Number(state.initParentAsset || 0) +
         state.saves.filter(s => s.kind === "parent_saving").reduce((a,b) => a+b.amount, 0);
 
+      const goalPct = Math.min(100, Math.round((allSelfAsset / 10000000) * 100));
+      document.getElementById("homeGoalPct").textContent = `${goalPct}%`;
+      document.getElementById("homeGoalNow").textContent = yen(allSelfAsset);
+      document.getElementById("homeGoalBar").style.width = goalPct + "%";
+
       document.getElementById("assetSelfSaving").textContent = yen(allSelfSaving);
       document.getElementById("assetNisa").textContent = yen(allNisa);
       document.getElementById("assetTotal").textContent = yen(allSelfAsset);
-      document.getElementById("assetYearTotal").textContent = yen(yTotal);
+      document.getElementById("assetYearTotal").textContent = `${yen(yTotal)} (${yPct}%)`;
       document.getElementById("assetYearGap").textContent = yGap;
+      document.getElementById("assetYearBar").style.width = yPct + "%";
+      document.getElementById("assetGoalPct").textContent = `${goalPct}%`;
+      document.getElementById("assetGoalNow").textContent = yen(allSelfAsset);
+      document.getElementById("assetGoalBar").style.width = goalPct + "%";
 
       if (syncInputs) {
         const i1 = document.getElementById("initSelfSaving");
@@ -909,9 +914,6 @@
         const sum = yearSaves.filter(s => s.date.startsWith(`${yearStr}-${mm}`)).reduce((a,b) => a+b.amount, 0);
         return `<div class="m-box ${sum >= 100000 ? "hit" : ""}"><div><strong>${idx + 1}月</strong></div><div class="num">${yen(sum)}</div></div>`;
       }).join("");
-
-      drawProjectionChart("homeChart", allSelfAsset, y, m);
-      drawProjectionChart("assetChart", allSelfAsset, y, m);
 
       buildPrintReport({
         y, m, range, p, fixedSum, subSum, selfSaveSum, bonusSaveSum, nisaSum, parentSaveSum,
@@ -951,48 +953,6 @@
           <tbody>${txRows}</tbody>
         </table>
       `;
-    }
-
-    function drawProjectionChart(canvasId, currentAsset, curYear, curMonth) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(300, rect.width) * dpr;
-      canvas.height = 190 * dpr;
-      ctx.scale(dpr, dpr);
-      const w = rect.width || 320, h = 190;
-      ctx.clearRect(0, 0, w, h);
-
-      const monthsLeft = Math.max(1, (2030 - curYear) * 12 + (12 - curMonth));
-      const pts = Array.from({ length: monthsLeft + 1 }, (_, i) =>
-        currentAsset + (10000000 - currentAsset) * (i / monthsLeft)
-      );
-      const maxVal = Math.max(10000000, currentAsset, ...pts);
-      const padL = 10, padR = 10, padT = 16, padB = 24;
-      const plotW = w - padL - padR, plotH = h - padT - padB;
-
-      ctx.strokeStyle = "#d2beaa";
-      ctx.setLineDash([4, 4]);
-      const y1000 = padT + plotH * (1 - 10000000 / maxVal);
-      ctx.beginPath(); ctx.moveTo(padL, y1000); ctx.lineTo(w - padR, y1000); ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.strokeStyle = "#7c4d2b";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      pts.forEach((v, i) => {
-        const x = padL + (i / Math.max(1, pts.length - 1)) * plotW;
-        const y = padT + plotH * (1 - v / maxVal);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
-      ctx.fillStyle = "#7a6250";
-      ctx.font = "11px sans-serif";
-      ctx.fillText(`現在: ${yen(currentAsset)}`, padL, h - 6);
-      ctx.fillText("目標: 2030/12 ¥10,000,000", padL + 130, h - 6);
     }
 
     function escapeHtml(s) {
@@ -1130,7 +1090,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `kakeibo-v4-3-${fmtDate(new Date())}.json`;
+      a.download = `kakeibo-v4-4-${fmtDate(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
     };
